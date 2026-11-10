@@ -17,23 +17,25 @@ type Item struct {
 
 func main() {
 
-	dsn := "host=" + env("DB_HOST", "db") + 
+	dsn := "host=" + env("DB_HOST", "db") +
 		" port=" + env("DB_PORT", "5432") +
 		" user=" + env("DB_USER", "app") +
 		" password=" + env("DB_PASSWORD", "secret") +
 		" dbname=" + env("DB_NAME", "appdb") +
 		" sslmode=disable"
 
-	db, err := sql.Open("postgres", dsn); if err != nil {
+	db, err := sql.Open("postgres", dsn)
+	if err != nil {
 		log.Fatal(err)
 	}
 	defer db.Close()
 
-	staticDir := env("STATIC_DIR", "app/static")
+	staticDir := env("STATIC_DIR", "/app/static")
 	fs := http.FileServer(http.Dir(staticDir))
 
-	http.HandleFunc("api/items", func(w http.ResponseWriter, r *http.Request){
-		rows, err := db.Query(`SELECT id, name FROM items ORDER BY id`); if err != nil {
+	http.HandleFunc("/api/items", func(w http.ResponseWriter, r *http.Request) {
+		rows, err := db.Query(`SELECT id, name FROM items ORDER BY id`)
+		if err != nil {
 			http.Error(w, err.Error(), 500)
 			return
 		}
@@ -65,7 +67,7 @@ func main() {
 		log.Fatal(err)
 	}
 }
-    
+
 func env(key, def string) string {
 	if v := os.Getenv(key); v != "" {
 		return v
